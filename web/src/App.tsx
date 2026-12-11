@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback } from 'react'
 import { initPro } from '@proappstore/sdk'
 import type { User, Subscription } from '@proappstore/sdk'
+import { ConnectedAccounts } from './components/ConnectedAccounts'
 
 const app = initPro({ appId: 'dashboard' })
 
-type View = 'home' | 'profile' | 'subscription' | 'preferences' | 'danger'
+type View = 'home' | 'profile' | 'subscription' | 'preferences' | 'connected' | 'danger'
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -95,17 +96,17 @@ export default function App() {
 
       {/* Nav tabs */}
       <div className="flex gap-1 border-b border-[var(--line)] pb-px overflow-x-auto">
-        {(['home', 'profile', 'subscription', 'preferences', 'danger'] as View[]).map(v => (
+        {(['home', 'profile', 'subscription', 'preferences', 'connected', 'danger'] as View[]).map(v => (
           <button
             key={v}
             onClick={() => setView(v)}
-            className="rounded-t-lg px-4 py-2 text-sm font-medium transition-colors"
+            className="shrink-0 whitespace-nowrap rounded-t-lg px-4 py-2 text-sm font-medium transition-colors"
             style={{
               color: view === v ? 'var(--ink)' : 'var(--muted)',
               borderBottom: view === v ? '2px solid var(--accent)' : '2px solid transparent',
             }}
           >
-            {v === 'danger' ? 'Account' : v.charAt(0).toUpperCase() + v.slice(1)}
+            {v === 'danger' ? 'Account' : v === 'connected' ? 'Connected accounts' : v.charAt(0).toUpperCase() + v.slice(1)}
           </button>
         ))}
       </div>
@@ -116,6 +117,7 @@ export default function App() {
         {view === 'profile' && <ProfileView user={user} />}
         {view === 'subscription' && <SubscriptionView sub={sub} />}
         {view === 'preferences' && <PreferencesView prefs={prefs} onSave={savePrefs} />}
+        {view === 'connected' && <ConnectedAccounts authFetch={(url, init) => app.auth.authenticatedFetch(url, init)} onSignInAgain={() => app.auth.signIn()} />}
         {view === 'danger' && <DangerView onDelete={deleteAccount} />}
       </div>
     </div>
